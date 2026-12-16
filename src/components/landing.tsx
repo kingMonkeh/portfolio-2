@@ -1,75 +1,186 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
 import { site } from "@/lib/site";
+import { BurstCard } from "./burst-card";
+import { coldOpenBurst, type SectionId } from "@/lib/sections";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 
 /**
- * Full-screen landing.
+ * Full-screen landing with a staged cold-open.
  *
- * The background image lives at `public/landing.jpg`. Drop YOUR OWN legally
- * sourced image there (e.g. a Kizumonogatari frame you have the right to use)
- * and it appears here automatically — no code change needed.
+ * The background image lives at `public/landing.jpeg` — a warm golden-hour
+ * frame. Instead of a flat black veil (which crushed the gold), a DIRECTIONAL
+ * gradient scrim darkens the upper-left where the text sits and lets the warm
+ * light survive across the rest of the frame, keeping the two figures visible.
  *
- * A translucent black overlay sits on top so the image recedes and the text
- * stays readable. Tune the darkness with the `bg-black/NN` class on the
- * overlay div below (higher = darker).
+ * Sequence on first visit (once per session):
+ *   cold-open burst  →  image settles in  →  role/name/tagline/actions
+ *   rise in sequence. On reduced motion, everything is simply present.
  */
 export function Landing() {
+  const reduced = useReducedMotion();
+  // Whether the cold-open sequence should run. `null` = undecided (first
+  // paint): the hero renders statically so there is no flash-of-hidden-text
+  // for no-JS or reduced-motion users. Once the effect decides, either the
+  // cold-open plays (hero gated until `revealed`) or it's simply shown.
+  const [playColdOpen, setPlayColdOpen] = useState<boolean | null>(null);
+  const [coldOpen, setColdOpen] = useState(0);
+  const [revealed, setRevealed] = useState(false);
+
+  useEffect(() => {
+    const seen =
+      window.sessionStorage.getItem("cold-open-played") === "1";
+
+    if (seen || reduced) {
+      // No cold-open; the hero is just present. Async setState avoids the
+      // synchronous-cascade lint rule.
+      const id = requestAnimationFrame(() => setPlayColdOpen(false));
+      return () => cancelAnimationFrame(id);
+    }
+
+    window.sessionStorage.setItem("cold-open-played", "1");
+    const id = requestAnimationFrame(() => setPlayColdOpen(true));
+    // Small beat before the cut, so the load doesn't feel abrupt.
+    const t = setTimeout(() => setColdOpen(1), 180);
+    return () => {
+      cancelAnimationFrame(id);
+      clearTimeout(t);
+    };
+  }, [reduced]);
+
+  // Hero is visible unless we've committed to a cold-open that hasn't cleared.
+  const heroVisible = playColdOpen !== true || revealed;
+  // The staged rise animation should play only once the hero becomes visible
+  // AND motion is allowed. Before the effect decides (null) we show static
+  // content so there's never a hidden flash.
+  const heroAnim = !reduced && heroVisible && playColdOpen !== null;
+
+  // Per-line style: drive the rise with a delay when animating, otherwise be
+  // plainly present. Hidden only while a committed cold-open is mid-flight.
+  const line = (delay: string) => {
+    if (heroAnim) return { ["--hero-delay" as string]: delay };
+    if (!heroVisible) return { opacity: 0 };
+    return { opacity: 1, animation: "none" as const };
+  };
+
   return (
     <section
       id="top"
-      className="relative flex h-dvh min-h-[600px] w-full items-center justify-center overflow-hidden"
+      className="relative flex h-dvh min-h-[600px] w-full items-center overflow-hidden"
     >
-      {/* Placeholder shown until you add your own image (always present, sits underneath) */}
+      {/* Placeholder (always present, underneath) */}
       <div
         className="absolute inset-0 bg-surface bg-cover bg-center bg-no-repeat"
         style={{ backgroundImage: "url('/1384649.jpg')" }}
         aria-hidden
       />
-      {/* Your image — drop a file at public/landing.jpg and it covers the placeholder above */}
+      {/* The warm hero image. */}
       <div
-        className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+        className={`absolute inset-0 bg-cover bg-center bg-no-repeat ${
+          heroVisible && !reduced ? "image-settle" : ""
+        }`}
         style={{ backgroundImage: "url('/landing.jpeg')" }}
         aria-hidden
       />
 
-      {/* Translucent black overlay (+ gradient toward the bottom for depth) */}
-      <div className="absolute inset-0 bg-black/80" aria-hidden />
+      {/*
+        Directional scrim: a linear wash from the upper-left (heavy behind the
+        text) that reaches full transparency before the opposite corner, so the
+        golden image survives and there is NO disc artifact. A soft bottom foot
+        seats the frame against the page.
+      */}
       <div
-        className="absolute inset-0 bg-gradient-to-b from-black/50 via-transparent to-background"
+        className="absolute inset-0"
+        aria-hidden
+        style={{
+          background:
+            "linear-gradient(130deg, rgba(8,6,4,0.92) 0%, rgba(8,6,4,0.70) 22%, rgba(8,6,4,0.34) 45%, rgba(8,6,4,0.08) 66%, rgba(8,6,4,0) 82%)",
+        }}
+      />
+      <div
+        className="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-background"
         aria-hidden
       />
-
-      {/* Hero text */}
-      <div className="relative z-10 mx-auto max-w-3xl px-6 text-center animate-fade-up">
-        <p className="mb-5 text-xs font-500 uppercase tracking-[0.35em] text-accent-soft">
-          {site.role}
-        </p>
-        <h1 className="font-display text-5xl font-700 leading-[1.05] tracking-tight text-white sm:text-7xl">
-          {site.name}
-        </h1>
-        <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-zinc-200/90">
-          {site.tagline}
-        </p>
-        <div className="mt-10 flex items-center justify-center gap-4">
-          <a
-            href="#projects"
-            className="rounded-full bg-accent px-6 py-2.5 text-sm font-500 text-white transition-colors hover:bg-accent-soft"
-          >
-            View Work
-          </a>
-          <a
-            href="/blog"
-            className="rounded-full border border-white/25 px-6 py-2.5 text-sm font-500 text-white transition-colors hover:border-white/60 hover:bg-white/5"
-          >
-            Read the Blog
-          </a>
-        </div>
-      </div>
-
-      {/* Scroll hint */}
+      {/*
+        Right-edge scrim: the directional wash above fades out on the right,
+        which is where the Next arrow control now sits. A horizontal gradient
+        darkens both side edges just enough for the arrows to read.
+      */}
       <div
-        className="absolute bottom-8 left-1/2 z-10 -translate-x-1/2 text-xs uppercase tracking-[0.3em] text-white/50"
+        className="absolute inset-0"
         aria-hidden
+        style={{
+          background:
+            "linear-gradient(90deg, rgba(8,6,4,0.55) 0%, rgba(8,6,4,0) 12%, rgba(8,6,4,0) 80%, rgba(8,6,4,0.55) 100%)",
+        }}
+      />
+
+      {/* Cold-open burst (first visit only). */}
+      <BurstCard
+        token={coldOpen}
+        frames={coldOpenBurst}
+        onDone={() => setRevealed(true)}
+      />
+
+      {/* Vertical tategaki accent down the right edge — a quiet design mark. */}
+      <span
+        aria-hidden
+        className={`vertical-accent nums absolute right-6 top-1/2 z-10 -translate-y-1/2 text-[0.7rem] uppercase tracking-[0.4em] text-accent-soft/70 sm:right-10 ${
+          heroVisible ? "opacity-100" : "opacity-0"
+        } transition-opacity duration-700`}
       >
-        Scroll
+        第〇話 — {site.role}
+      </span>
+
+      {/* Hero text — anchored upper-left, into the open sky, left-aligned. */}
+      <div className="relative z-10 w-full max-w-5xl px-6 sm:px-10">
+        <div className="max-w-2xl">
+          <p
+            className="hero-rise nums mb-5 text-xs font-500 uppercase tracking-[0.42em] text-accent-soft"
+            style={line("80ms")}
+          >
+            {site.role}
+          </p>
+          <h1
+            className="hero-rise font-display text-6xl font-700 leading-[0.98] tracking-[-0.03em] text-white sm:text-8xl"
+            style={line("200ms")}
+          >
+            {site.name}
+          </h1>
+          <p
+            className="hero-rise mt-6 max-w-md text-lg leading-relaxed text-zinc-100/85"
+            style={line("360ms")}
+          >
+            {site.tagline}
+          </p>
+          <div
+            className="hero-rise mt-10 flex items-center gap-5"
+            style={line("520ms")}
+          >
+            <a
+              href="#projects"
+              onClick={(e) => {
+                e.preventDefault();
+                window.dispatchEvent(
+                  new CustomEvent<SectionId>("goToSection", {
+                    detail: "projects",
+                  }),
+                );
+              }}
+              className="group relative overflow-hidden rounded-full bg-accent px-6 py-2.5 text-sm font-500 text-[#1a0f08] transition-colors hover:bg-accent-soft"
+            >
+              View Work
+            </a>
+            <Link
+              href="/blog"
+              className="link-underline text-sm font-500 text-white/90"
+            >
+              Read the Blog
+            </Link>
+          </div>
+        </div>
       </div>
     </section>
   );

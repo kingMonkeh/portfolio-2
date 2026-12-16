@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPostBySlug, getPostSlugs, formatDate } from "@/lib/posts";
+import { Footer } from "@/components/footer";
 
 // Pre-render every post at build time. With Cache Components enabled,
 // generateStaticParams returns the full set of slugs.
@@ -38,6 +39,7 @@ export default async function PostPage({
   if (!post) notFound();
 
   return (
+    <>
     <main className="mx-auto w-full max-w-2xl px-6 pb-24 pt-32">
       <Link
         href="/blog"
@@ -64,5 +66,7 @@ export default async function PostPage({
         />
       </article>
     </main>
+      <Footer />
+    </>
   );
 }

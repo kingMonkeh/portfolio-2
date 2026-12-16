@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getAllPosts } from "@/lib/posts";
 import { PostRow } from "@/components/post-row";
+import { Footer } from "@/components/footer";
 
 export const metadata: Metadata = {
   title: "Blog",
@@ -11,12 +12,13 @@ export default function BlogIndex() {
   const posts = getAllPosts();
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-6 pb-24 pt-32">
+    <>
+      <main className="mx-auto w-full max-w-3xl px-6 pb-24 pt-32">
       <header className="mb-12">
-        <p className="mb-3 text-xs font-500 uppercase tracking-[0.35em] text-accent-soft">
+        <p className="mb-3 text-xs font-500 uppercase tracking-[0.42em] text-accent-soft">
           Writing
         </p>
-        <h1 className="font-display text-4xl font-700 tracking-tight text-foreground">
+        <h1 className="font-display text-4xl font-700 tracking-[-0.02em] text-foreground">
           Blog
         </h1>
         <p className="mt-4 max-w-xl text-muted">
@@ -26,8 +28,12 @@ export default function BlogIndex() {
 
       {posts.length > 0 ? (
         <div>
-          {posts.map((post) => (
-            <PostRow key={post.slug} post={post} />
+          {posts.map((post, i) => (
+            <PostRow
+              key={post.slug}
+              post={post}
+              index={String(i + 1).padStart(2, "0")}
+            />
           ))}
         </div>
       ) : (
@@ -36,5 +42,7 @@ export default function BlogIndex() {
         </p>
       )}
     </main>
+      <Footer />
+    </>
   );
 }

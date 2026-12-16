@@ -3,7 +3,6 @@ import { Zen_Kaku_Gothic_New, Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { site } from "@/lib/site";
 import { Nav } from "@/components/nav";
-import { Footer } from "@/components/footer";
 
 // Display/body sans with a crisp, Japanese-influenced feel.
 const zen = Zen_Kaku_Gothic_New({
@@ -44,8 +43,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col bg-background text-foreground">
         <Nav />
-        <div className="flex flex-col flex-1">{children}</div>
-        <Footer />
+        {children}
       </body>
     </html>
   );
