@@ -19,6 +19,13 @@
   /* Reserved: the Monogatari cut. Used ONLY in chapter-card flash frames. */
   --flash-red: #b11313;
   --flash-ink: #f5f0e8;
+  /* Monogatari impact-frame palette — each flash frame picks one, so a burst
+     hard-cuts across different inks and grounds rather than one flat red. */
+  --flash-paper: #f3ead8; /* warm off-white panel */
+  --flash-black: #0a0807; /* near-black panel */
+  --flash-gold: #d8a24a; /* muted gold accent */
+  --flash-blood: #8f0f0f; /* deep oxblood */
+  --flash-bone: #e9e2d2; /* bone text on dark */
 
   /* Motion vocabulary — one set of curves/durations shared site-wide. */
   --ease-cut: cubic-bezier(0.2, 0, 0, 1); /* hard, decisive settle */
@@ -314,6 +321,42 @@ body {
     opacity: 1;
     transform: translateX(0);
     letter-spacing: 0.25em;
+  }
+}
+/* Alternate frame entrances — a burst rotates through these so no two
+   consecutive frames land the same way. */
+@keyframes flash-pop-in {
+  0% {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes flash-drop-in {
+  0% {
+    opacity: 0;
+    transform: translateY(-0.5em) skewX(-6deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) skewX(0);
+  }
+}
+@keyframes flash-slam-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.82) rotate(-2deg);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.04) rotate(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0);
   }
 }
 @keyframes wipe-rule {
