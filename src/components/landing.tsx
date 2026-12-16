@@ -96,7 +96,7 @@ export function Landing() {
         aria-hidden
         style={{
           background:
-            "linear-gradient(130deg, rgba(8,6,4,0.92) 0%, rgba(8,6,4,0.70) 22%, rgba(8,6,4,0.34) 45%, rgba(8,6,4,0.08) 66%, rgba(8,6,4,0) 82%)",
+            "linear-gradient(130deg, rgba(8,6,4,0.95) 0%, rgba(8,6,4,0.80) 22%, rgba(8,6,4,0.45) 45%, rgba(8,6,4,0.16) 66%, rgba(8,6,4,0) 82%)",
         }}
       />
       <div
@@ -123,16 +123,6 @@ export function Landing() {
         frames={coldOpenBurst}
         onDone={() => setRevealed(true)}
       />
-
-      {/* Vertical tategaki accent down the right edge — a quiet design mark. */}
-      <span
-        aria-hidden
-        className={`vertical-accent nums absolute right-6 top-1/2 z-10 -translate-y-1/2 text-[0.7rem] uppercase tracking-[0.4em] text-accent-soft/70 sm:right-10 ${
-          heroVisible ? "opacity-100" : "opacity-0"
-        } transition-opacity duration-700`}
-      >
-        第〇話 — {site.role}
-      </span>
 
       {/* Hero text — anchored upper-left, into the open sky, left-aligned. */}
       <div className="relative z-10 w-full max-w-5xl px-6 sm:px-10">

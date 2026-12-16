@@ -133,13 +133,6 @@ body {
   font-feature-settings: "tnum" 1;
 }
 
-/* Vertical Japanese-style accent mark (tategaki). */
-.vertical-accent {
-  writing-mode: vertical-rl;
-  text-orientation: mixed;
-  letter-spacing: 0.25em;
-}
-
 /* Minimal markdown prose styling for blog post bodies */
 .prose {
   color: var(--foreground);
