@@ -4,7 +4,7 @@ export const site = {
   name: "Hy Lac Nguyen",
   role: "Software Engineer",
   // Shown on the landing screen over the darkened image.
-  tagline: "Building quiet, considered things on the web.",
+  tagline: "Enjoying life",
   // Short line under the hero / used in metadata.
   description:
     "Personal portfolio and writing. Minimal, moody, Monogatari-inspired.",

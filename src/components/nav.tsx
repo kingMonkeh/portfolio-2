@@ -33,7 +33,7 @@ export function Nav() {
 
   return (
     <header className="fixed top-0 inset-x-0 z-[60]">
-      <nav className="mx-auto flex h-14 max-w-5xl items-center justify-between px-6">
+      <nav className="flex h-14 w-full items-center justify-between px-5 sm:px-8">
         <Link
           href="/"
           className="font-display text-sm font-700 tracking-[0.22em] uppercase text-foreground transition-colors hover:text-accent-soft"
