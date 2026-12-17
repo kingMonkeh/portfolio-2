@@ -47,30 +47,32 @@ export const experience: Experience[] = [
 
 export type Project = {
   title: string;
+  tagline: string;
   description: string;
   tags: string[];
   href?: string;
+  // Optional URL of a live, interactive demo to embed in an iframe.
+  demo?: string;
+  // Keyboard controls for the demo, shown as a compact reference.
+  controls?: { keys: string; action: string }[];
 };
 
-export const projects: Project[] = [
-  {
-    title: "Placeholder Project One",
-    description:
-      "A short description of what this project does and why it mattered. Replace with your own.",
-    tags: ["Next.js", "TypeScript", "Design"],
-    href: "https://example.com",
-  },
-  {
-    title: "Placeholder Project Two",
-    description:
-      "Another project summary. Mention the problem, your approach, and the outcome in a line or two.",
-    tags: ["React", "API"],
-    href: "https://example.com",
-  },
-  {
-    title: "Placeholder Project Three",
-    description:
-      "One more. Keep descriptions tight; the reader can click through for detail.",
-    tags: ["Open Source"],
-  },
-];
+// Only one project is showcased, so the Projects section is a dedicated
+// feature rather than a grid of cards. Edit `featuredProject` to swap it.
+export const featuredProject: Project = {
+  title: "ZERO",
+  tagline: "A 3D software renderer, written from the pixel up.",
+  description:
+    "Every triangle below is rasterized by hand in C++ - no OpenGL, no GPU pipeline. Just raw pixels pushed to the screen with SDL2, compiled to WebAssembly.",
+  tags: ["C++", "SDL2", "WebAssembly", "Emscripten", "Multithreading"],
+  href: "https://github.com/kingMonkeh/ZERO",
+  demo: "https://kingmonkehzero.vercel.app/",
+  controls: [
+    { keys: "WASD", action: "Move" },
+    { keys: "IJKL", action: "Camera" },
+    { keys: "M", action: "Toggle multithreading" },
+    { keys: "+ / −", action: "Threads" },
+    { keys: "[ / ]", action: "Tile size" },
+    { keys: "N", action: "Next scene" },
+  ],
+};
