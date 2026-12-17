@@ -197,6 +197,13 @@ export function ScrollStage({ children }: { children: ReactNode }) {
       window.removeEventListener("goToSection", onNav as EventListener);
   }, [goToSection]);
 
+  // Nav name/logo dispatches this to return to the landing panel.
+  useEffect(() => {
+    const onHome = () => scrollToIndex(0);
+    window.addEventListener("goToLanding", onHome);
+    return () => window.removeEventListener("goToLanding", onHome);
+  }, [scrollToIndex]);
+
   return (
     <Ctx.Provider value={{ tokens, goToSection, register }}>
       <div

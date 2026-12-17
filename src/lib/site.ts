@@ -7,11 +7,11 @@ export const site = {
   tagline: "Enjoying life",
   // Short line under the hero / used in metadata.
   description:
-    "Personal portfolio and writing. Minimal, moody, Monogatari-inspired.",
-  email: "you@example.com",
+    "Personal portfolio and writing. Monogatari-inspired.",
+  email: "hl6nguye@uwaterloo.ca",
   socials: [
-    { label: "GitHub", href: "https://github.com/yourname" },
-    { label: "Twitter", href: "https://twitter.com/yourname" },
+    { label: "GitHub", href: "https://github.com/kingMonkeh" },
+    { label: "LinkedIn", href: "https://www.linkedin.com/in/hy-lac/" },
   ],
 };
 
@@ -19,7 +19,6 @@ export const about = {
   // Keep it short, a couple of paragraphs.
   paragraphs: [
     "I'm a developer who likes building things that feel calm and deliberate. I care about the small details: typography, pacing, the moment a page settles into place.",
-    "This space collects the work I'm proud of and the occasional note on what I'm learning. Think of it as a dimly lit room with a few things worth looking at.",
   ],
 };
 
