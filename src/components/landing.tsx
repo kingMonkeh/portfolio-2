@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { site } from "@/lib/site";
 import { BurstCard } from "./burst-card";
+import { FloatingName } from "./floating-name";
 import { coldOpenBurst, type SectionId } from "@/lib/sections";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 
@@ -142,12 +143,12 @@ export function Landing() {
           >
             {site.role}
           </p>
-          <h1
-            className="hero-rise font-display text-6xl font-700 leading-[0.98] tracking-[-0.03em] text-white sm:text-8xl"
+          <div
+            className="hero-rise"
             style={line("200ms")}
           >
-            {site.name}
-          </h1>
+            <FloatingName name={site.name} />
+          </div>
           <p
             className="hero-rise mt-6 max-w-md text-lg leading-relaxed text-zinc-100/85"
             style={line("360ms")}
