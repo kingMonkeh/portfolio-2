@@ -60,9 +60,12 @@ html {
 }
 
 /* ---- Scroll stage (home page) ---------------------------------------- */
-/* The stage is arrow-driven: panels advance only via the on-screen controls,
-   so there is no scroll-snapping. The container just needs smooth programmatic
-   scrolling and a hidden scrollbar. */
+/* The stage is arrow-driven: panels advance via the on-screen controls. Native
+   y scroll-snap keeps each panel aligned to the top of the container through
+   layout changes (window resize, mobile URL-bar show/hide), so a panel never
+   drifts and lets its neighbors bleed in. A debounced JS re-snap in
+   <ScrollStage> backs this up as the authoritative re-alignment. The container
+   also hides its scrollbar and scrolls smoothly for programmatic navigation. */
 .no-scrollbar {
   scroll-behavior: smooth;
   scrollbar-width: none; /* Firefox */
@@ -72,6 +75,16 @@ html {
   width: 0;
   height: 0;
   display: none; /* Chrome/Safari */
+}
+
+/* Scroll-snap wiring for the stage. `proximity` (not `mandatory`) so the
+   terminal blog panel — taller than one screen — can free-scroll without the
+   browser fighting it, while pinned panels still land flush at the top. */
+.scroll-stage {
+  scroll-snap-type: y proximity;
+}
+.scroll-stage > * {
+  scroll-snap-align: start;
 }
 
 /* Gentle down-chevron bounce on the NEXT control. */

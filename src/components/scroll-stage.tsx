@@ -44,6 +44,12 @@ const zero = () =>
  * Panels in order: Landing (0) · About (1) · Projects (2) · Blog (3, terminal).
  * While on a pinned panel the container's scroll is locked, so a stray wheel
  * fling can't skip anything. Reaching the blog unlocks natural scrolling.
+ *
+ * Viewport changes re-snap the active panel (see the resize effect) and CSS
+ * y scroll-snap keeps panels aligned natively. Mobile support is best-effort:
+ * panels use `dvh`/`min-h-dvh` and a `visualViewport` listener handles URL-bar
+ * show/hide, but touch navigation is arrow-only (drag is blocked on pinned
+ * panels) and very short viewports may clip the landing's 600px floor.
  */
 export function ScrollStage({ children }: { children: ReactNode }) {
   const reduced = useReducedMotion();
@@ -68,16 +74,19 @@ export function ScrollStage({ children }: { children: ReactNode }) {
   }, []);
 
   // Scroll to a panel by index and fire its burst (landing has none).
+  // `silent` re-aligns without animating or re-firing the burst — used by the
+  // resize/visualViewport re-snap so a window resize doesn't replay the flash.
   const scrollToIndex = useCallback(
-    (next: number) => {
+    (next: number, silent = false) => {
       const root = containerRef.current;
       if (!root) return;
       const panels = Array.from(root.children) as HTMLElement[];
       const clamped = Math.max(0, Math.min(panels.length - 1, next));
       panels[clamped]?.scrollIntoView({
-        behavior: reduced ? "auto" : "smooth",
+        behavior: silent ? "auto" : reduced ? "auto" : "smooth",
       });
       setIndex(clamped);
+      if (silent) return;
       // Fire the burst for the section we're entering (index 0 is landing).
       const sectionId = SECTION_IDS[clamped - 1];
       if (sectionId) fire(sectionId);
@@ -177,6 +186,37 @@ export function ScrollStage({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [inBlog, next, prev, BLOG_INDEX]);
 
+  // Re-snap on viewport resize. Without this the container's scrollTop keeps
+  // its old pixel value while panel heights change (window resize; on mobile,
+  // the URL bar showing/hiding changes `dvh`), so the active panel drifts and
+  // its neighbors bleed in. We re-align to the current panel instantly and
+  // silently (no smooth scroll, no burst), debounced so it fires once per
+  // settle. The blog re-snaps to its top too so it stays flush with the
+  // container top after a resize (reading position within the blog is
+  // intentionally not preserved). `visualViewport` catches the mobile URL-bar
+  // case that a plain `resize` event can miss.
+  const indexRef = useRef(index);
+  useEffect(() => {
+    indexRef.current = index;
+  }, [index]);
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const onResize = () => {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => {
+        scrollToIndex(indexRef.current, true);
+      }, 100);
+    };
+    window.addEventListener("resize", onResize);
+    const vv = window.visualViewport;
+    vv?.addEventListener("resize", onResize);
+    return () => {
+      if (timer) clearTimeout(timer);
+      window.removeEventListener("resize", onResize);
+      vv?.removeEventListener("resize", onResize);
+    };
+  }, [scrollToIndex]);
+
   // On arrival with a hash (e.g. from /blog → /#about), jump + fire.
   useEffect(() => {
     if (pathname !== "/") return;
@@ -208,7 +248,7 @@ export function ScrollStage({ children }: { children: ReactNode }) {
     <Ctx.Provider value={{ tokens, goToSection, register }}>
       <div
         ref={containerRef}
-        className="no-scrollbar h-dvh overflow-y-scroll overflow-x-hidden"
+        className="scroll-stage no-scrollbar h-dvh overflow-y-scroll overflow-x-hidden"
       >
         {children}
       </div>
