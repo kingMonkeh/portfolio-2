@@ -18,9 +18,32 @@ export const site = {
 export const about = {
   // Keep it short, a couple of paragraphs.
   paragraphs: [
-    "I'm a developer who likes building things that feel calm and deliberate. I care about the small details: typography, pacing, the moment a page settles into place.",
+    "I'm a developer whose main interest is technically challenging problems. In my spare time I like playing games and watching movies and anime.",
   ],
 };
+
+export type Experience = {
+  company: string;
+  role: string;
+  dates: string;
+  // Path to a logo in /public. Swap these for official assets anytime.
+  logo: string;
+};
+
+export const experience: Experience[] = [
+  {
+    company: "Super.com",
+    role: "Software Engineer Intern",
+    dates: "May 2026 – Aug 2026",
+    logo: "/logos/super.jpg",
+  },
+  {
+    company: "Blendable",
+    role: "Software Developer Intern",
+    dates: "Sep 2025 – Dec 2025",
+    logo: "/logos/blendable.jpg",
+  },
+];
 
 export type Project = {
   title: string;
