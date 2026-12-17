@@ -217,7 +217,7 @@ export function ScrollStage({ children }: { children: ReactNode }) {
     };
   }, [scrollToIndex]);
 
-  // On arrival with a hash (e.g. from /blog → /#about), jump + fire.
+  // On arrival with a hash (e.g. from /blog/<slug> → /#blog), jump + fire.
   useEffect(() => {
     if (pathname !== "/") return;
     const hash = window.location.hash.replace("#", "") as SectionId;

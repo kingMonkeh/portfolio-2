@@ -10,7 +10,7 @@ type NavLink = { label: string; href: string; section?: SectionId };
 const links: NavLink[] = [
   { label: "About", href: "/#about", section: "about" },
   { label: "Projects", href: "/#projects", section: "projects" },
-  { label: "Blog", href: "/blog" },
+  { label: "Blog", href: "/#blog", section: "blog" },
 ];
 
 export function Nav() {
@@ -52,8 +52,6 @@ export function Nav() {
         </Link>
         <ul className="flex items-center gap-7 text-sm text-muted">
           {links.map((link) => {
-            const active =
-              link.href === "/blog" && pathname.startsWith("/blog");
             return (
               <li key={link.href}>
                 <Link
@@ -63,7 +61,7 @@ export function Nav() {
                       ? (e) => onSectionClick(e, link.section!)
                       : undefined
                   }
-                  className={`link-underline ${active ? "text-foreground" : ""}`}
+                  className="link-underline"
                 >
                   {link.label}
                 </Link>

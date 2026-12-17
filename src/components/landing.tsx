@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { site } from "@/lib/site";
 import { BurstCard } from "./burst-card";
 import { FloatingName } from "./floating-name";
@@ -173,12 +172,20 @@ export function Landing() {
             >
               View Work
             </a>
-            <Link
-              href="/blog"
+            <a
+              href="#blog"
+              onClick={(e) => {
+                e.preventDefault();
+                window.dispatchEvent(
+                  new CustomEvent<SectionId>("goToSection", {
+                    detail: "blog",
+                  }),
+                );
+              }}
               className="link-underline text-sm font-500 text-white/90"
             >
               Read the Blog
-            </Link>
+            </a>
           </div>
         </div>
       </div>
