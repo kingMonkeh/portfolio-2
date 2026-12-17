@@ -84,6 +84,15 @@ export function Landing() {
         style={{ backgroundImage: "url('/landing.jpeg')" }}
         aria-hidden
       />
+      {/*
+        Frosted-glass pass over the hero image: a soft backdrop blur with a
+        faint translucent tint gives the frame a diffused, frosted finish while
+        the text and scrims above stay crisp.
+      */}
+      <div
+        className="absolute inset-0 backdrop-blur-md bg-white/5"
+        aria-hidden
+      />
 
       {/*
         Directional scrim: a linear wash from the upper-left (heavy behind the
