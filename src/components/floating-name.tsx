@@ -90,6 +90,13 @@ export function FloatingName({ name }: { name: string }) {
   // glyphs). Until then the hidden headline is all that exists.
   const [ready, setReady] = useState(false);
 
+  // `onLanding` tracks whether the hero/landing panel is actually in view.
+  // The overlay is portaled to document.body, so without this it would stay
+  // painted over the About/Projects/Blog panels too. We only render the
+  // floating letters — and run the physics loop — while the landing is on
+  // screen. Starts true so the letters are present on first paint.
+  const [onLanding, setOnLanding] = useState(true);
+
   // `mounted` gates the body portal: it stays false on the server and for the
   // first client render (so markup matches and hydration is clean), then flips
   // true after hydration to render the overlay into document.body.
@@ -329,6 +336,28 @@ export function FloatingName({ name }: { name: string }) {
     };
   }, [reduced, measure, mounted]);
 
+  // Track whether the landing panel is actually on screen. Scrolling happens
+  // inside the ScrollStage container (not the window), so observe against that
+  // container as the root. The hidden measuring headline lives inside the hero
+  // <section>; when that section leaves the scroll viewport we hide the
+  // body-portaled overlay so letters never bleed over About / Projects / Blog.
+  //
+  // The overlay stays MOUNTED either way — we only toggle its visibility and
+  // pointer events. Unmounting it would drop the measured home positions and
+  // the span refs the hover-to-reassemble depends on.
+  useEffect(() => {
+    if (reduced) return;
+    const section = measureRef.current?.closest("section");
+    if (!section) return;
+    const scroller = section.closest<HTMLElement>(".no-scrollbar");
+    const io = new IntersectionObserver(
+      ([entry]) => setOnLanding(entry.isIntersecting),
+      { root: scroller ?? null, threshold: 0.5 },
+    );
+    io.observe(section);
+    return () => io.disconnect();
+  }, [reduced, mounted]);
+
   const pull = useCallback(() => {
     assembling.current = true;
     // Snapshot the start pose on the next frame so the ease begins cleanly.
@@ -389,7 +418,10 @@ export function FloatingName({ name }: { name: string }) {
         createPortal(
           <div
             ref={frameRef}
-            className="pointer-events-none fixed inset-0 z-50"
+            className={`pointer-events-none fixed inset-0 z-50 transition-opacity duration-300 ${
+              onLanding ? "opacity-100" : "opacity-0"
+            }`}
+            aria-hidden={!onLanding}
           >
             {/* Accessible, screen-reader-only real name. */}
             <h1 className="sr-only">{name}</h1>
@@ -409,7 +441,9 @@ export function FloatingName({ name }: { name: string }) {
                 onBlur={release}
                 onTouchStart={pull}
                 onTouchEnd={release}
-                className="pointer-events-auto absolute cursor-pointer bg-transparent outline-none"
+                className={`absolute cursor-pointer bg-transparent outline-none ${
+                  onLanding ? "pointer-events-auto" : "pointer-events-none"
+                }`}
                 style={{
                   left: home.x,
                   top: home.y,
