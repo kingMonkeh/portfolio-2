@@ -1,15 +1,13 @@
 import { featuredProject as project } from "@/lib/site";
-import { SectionTransition } from "./section-transition";
 import { Reveal } from "./reveal";
 
 export function Projects() {
   return (
-    <SectionTransition id="projects">
       <section
         id="projects"
-        className="flex h-dvh w-full flex-col border-t border-border/60"
+        className="flex min-h-dvh w-full flex-col"
       >
-        <div className="mx-auto flex h-full w-full max-w-5xl flex-col px-6 py-10 sm:px-10">
+        <div className="mx-auto flex w-full max-w-5xl flex-col px-6 py-28 sm:px-10">
           {/* Merged header: kicker + ZERO title + tagline + source link. */}
           <Reveal>
             <p className="nums mb-2 flex items-center gap-3 text-xs font-500 uppercase tracking-[0.42em] text-accent-soft">
@@ -62,11 +60,11 @@ export function Projects() {
             </Reveal>
           ) : null}
 
-          {/* The interactive demo fills whatever vertical space is left, so it
-              scales to the panel instead of overflowing it. */}
+          {/* The interactive demo gets a generous, responsive fixed height so
+              it reads well on a normally scrolling page. */}
           {project.demo ? (
-            <Reveal delay={160} className="mt-4 min-h-0 flex-1">
-              <figure className="group flex h-full flex-col overflow-hidden rounded-xl border border-border bg-black shadow-[0_30px_80px_-40px_rgba(226,112,58,0.35)] transition-colors duration-500 hover:border-accent/40">
+            <Reveal delay={160} className="mt-6">
+              <figure className="group flex h-[60vh] min-h-[420px] flex-col overflow-hidden rounded-xl border border-border bg-black shadow-[0_30px_80px_-40px_rgba(226,112,58,0.35)] transition-colors duration-500 hover:border-accent/40">
                 <figcaption className="flex items-center justify-between gap-3 border-b border-border/60 bg-surface/80 px-4 py-2">
                   <div className="flex items-center gap-2">
                     <span className="h-2.5 w-2.5 rounded-full bg-flash-red/70" />
@@ -97,6 +95,5 @@ export function Projects() {
           ) : null}
         </div>
       </section>
-    </SectionTransition>
   );
 }

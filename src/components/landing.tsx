@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { site } from "@/lib/site";
 import { BurstCard } from "./burst-card";
 import { FloatingName } from "./floating-name";
-import { coldOpenBurst, type SectionId } from "@/lib/sections";
+import { coldOpenBurst } from "@/lib/sections";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 
 /**
@@ -158,34 +159,18 @@ export function Landing() {
             className="hero-rise mt-10 flex items-center gap-5"
             style={line("520ms")}
           >
-            <a
-              href="#projects"
-              onClick={(e) => {
-                e.preventDefault();
-                window.dispatchEvent(
-                  new CustomEvent<SectionId>("goToSection", {
-                    detail: "projects",
-                  }),
-                );
-              }}
+            <Link
+              href="/projects"
               className="group relative overflow-hidden rounded-full bg-accent px-6 py-2.5 text-sm font-500 text-[#1a0f08] transition-colors hover:bg-accent-soft"
             >
               View Work
-            </a>
-            <a
-              href="#blog"
-              onClick={(e) => {
-                e.preventDefault();
-                window.dispatchEvent(
-                  new CustomEvent<SectionId>("goToSection", {
-                    detail: "blog",
-                  }),
-                );
-              }}
+            </Link>
+            <Link
+              href="/blog"
               className="link-underline text-sm font-500 text-white/90"
             >
               Read the Blog
-            </a>
+            </Link>
           </div>
         </div>
       </div>

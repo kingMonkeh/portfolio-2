@@ -59,32 +59,12 @@ html {
   scroll-behavior: smooth;
 }
 
-/* ---- Scroll stage (home page) ---------------------------------------- */
-/* The stage is arrow-driven: panels advance via the on-screen controls. Native
-   y scroll-snap keeps each panel aligned to the top of the container through
-   layout changes (window resize, mobile URL-bar show/hide), so a panel never
-   drifts and lets its neighbors bleed in. A debounced JS re-snap in
-   <ScrollStage> backs this up as the authoritative re-alignment. The container
-   also hides its scrollbar and scrolls smoothly for programmatic navigation. */
-.no-scrollbar {
-  scroll-behavior: smooth;
-  scrollbar-width: none; /* Firefox */
-  -ms-overflow-style: none; /* old Edge/IE */
-}
-.no-scrollbar::-webkit-scrollbar {
-  width: 0;
-  height: 0;
-  display: none; /* Chrome/Safari */
-}
-
-/* Scroll-snap wiring for the stage. `proximity` (not `mandatory`) so the
-   terminal blog panel — taller than one screen — can free-scroll without the
-   browser fighting it, while pinned panels still land flush at the top. */
-.scroll-stage {
-  scroll-snap-type: y proximity;
-}
-.scroll-stage > * {
-  scroll-snap-align: start;
+/* ---- Linear section pages -------------------------------------------- */
+/* Each section is its own route that scrolls on the window. The prev/next
+   controls navigate between routes; nothing locks scrolling anymore. A fixed
+   nav sits at the top, so give anchored sections a little scroll padding. */
+html {
+  scroll-padding-top: 3.5rem;
 }
 
 /* Gentle down-chevron bounce on the NEXT control. */
@@ -415,9 +395,6 @@ body {
 /* ---- Reduced motion: collapse everything to instant ------------------ */
 @media (prefers-reduced-motion: reduce) {
   html {
-    scroll-behavior: auto;
-  }
-  .no-scrollbar {
     scroll-behavior: auto;
   }
   .animate-fade-up,

@@ -349,10 +349,12 @@ export function FloatingName({ name }: { name: string }) {
     if (reduced) return;
     const section = measureRef.current?.closest("section");
     if (!section) return;
-    const scroller = section.closest<HTMLElement>(".no-scrollbar");
+    // The landing page scrolls on the window now (no custom scroll container),
+    // so observe against the viewport. The overlay only ever mounts on "/", so
+    // this simply hides the drifting letters once the hero scrolls out of view.
     const io = new IntersectionObserver(
       ([entry]) => setOnLanding(entry.isIntersecting),
-      { root: scroller ?? null, threshold: 0.5 },
+      { root: null, threshold: 0.5 },
     );
     io.observe(section);
     return () => io.disconnect();

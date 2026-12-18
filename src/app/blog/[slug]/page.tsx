@@ -39,7 +39,7 @@ export default function PostPage({
     <>
       <main className="mx-auto w-full max-w-2xl px-6 pb-24 pt-32">
         <Link
-          href="/#blog"
+          href="/blog"
           className="text-sm text-muted transition-colors hover:text-foreground"
         >
           ← Back to blog

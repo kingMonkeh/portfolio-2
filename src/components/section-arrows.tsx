@@ -1,70 +1,104 @@
 "use client";
 
-import { SECTION_IDS } from "@/lib/sections";
+import { useEffect } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 /**
- * The only way forward on the pinned panels: an explicit control.
- * A down-chevron with a NEXT label advances; an up-chevron goes back once
- * you've left the landing. In the blog (terminal) the down-arrow is gone and
- * only the "back up" control remains.
+ * The linear prev/next controls shared across every page. They navigate
+ * between real routes (/ → /about → /projects → /blog) as client-side
+ * transitions, so the sequential, arrow-driven feel of the old pinned stage
+ * survives while each page scrolls on its own.
+ *
+ * A back chevron sits left-center (hidden on the first route); a forward
+ * chevron with a numbered NEXT label sits right-center (hidden on the last).
+ * Left/Right arrow keys mirror the controls. No Up/Down handling — vertical
+ * keys scroll the page as usual.
  */
 export function SectionArrows({
-  index,
-  total,
-  inBlog,
-  onNext,
-  onPrev,
+  prevHref,
+  nextHref,
+  nextLabel,
+  nextIndex,
 }: {
-  index: number;
-  total: number;
-  inBlog: boolean;
-  onNext: () => void;
-  onPrev: () => void;
+  /** Pathname to go back to, or null at the start. */
+  prevHref: string | null;
+  /** Pathname to advance to, or null at the end. */
+  nextHref: string | null;
+  /** Uppercase label of the next route (e.g. "PROJECTS"). */
+  nextLabel?: string;
+  /** 1-based position of the next route, for the "02" style numeral. */
+  nextIndex?: number;
 }) {
-  const atStart = index === 0;
-  const atEnd = index >= total - 1; // on the blog
-  // Label of the section the NEXT arrow leads into.
-  const nextSection = SECTION_IDS[index]; // index 0 -> first section
-  const nextLabel = nextSection ? nextSection.toUpperCase() : "";
-  const nextNum = String(index + 1).padStart(2, "0");
+  const router = useRouter();
+
+  // Left/Right arrow keys navigate prev/next. Ignore when the user is typing
+  // in a field or holding a modifier (so browser shortcuts still work).
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.isContentEditable ||
+          ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName))
+      ) {
+        return;
+      }
+      if (e.key === "ArrowRight" && nextHref) {
+        e.preventDefault();
+        router.push(nextHref);
+      } else if (e.key === "ArrowLeft" && prevHref) {
+        e.preventDefault();
+        router.push(prevHref);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [router, prevHref, nextHref]);
+
+  const nextNum =
+    typeof nextIndex === "number" ? String(nextIndex).padStart(2, "0") : "";
 
   return (
     <>
-      {/* Back control (left-center), shown once past the landing. */}
-      {!atStart && (
-        <button
-          type="button"
-          onClick={onPrev}
+      {/* Back control (left-center), hidden on the first route. */}
+      {prevHref && (
+        <Link
+          href={prevHref}
           aria-label="Previous section"
           className="group fixed left-8 top-1/2 z-[70] flex -translate-y-1/2 flex-col items-center gap-1 text-white/55 transition-colors hover:text-accent-soft"
         >
           <Chevron direction="left" />
-        </button>
+        </Link>
       )}
 
-      {/* Forward control (right-center), hidden on the terminal blog. */}
-      {!atEnd && !inBlog && (
-        <button
-          type="button"
-          onClick={onNext}
-          aria-label={`Next section: ${nextLabel}`}
+      {/* Forward control (right-center), hidden on the last route. */}
+      {nextHref && (
+        <Link
+          href={nextHref}
+          aria-label={`Next section: ${nextLabel ?? ""}`}
           className="group fixed right-8 top-1/2 z-[70] flex -translate-y-1/2 flex-col items-center gap-2 text-white/70 transition-colors hover:text-accent-soft"
         >
           <span className="nums flex items-center gap-2 text-[0.65rem] uppercase tracking-[0.4em]">
-            <span className="text-accent-soft/80">{nextNum}</span>
-            <span className="text-border">·</span>
+            {nextNum && <span className="text-accent-soft/80">{nextNum}</span>}
+            {nextNum && <span className="text-border">·</span>}
             Next{nextLabel ? ` · ${nextLabel}` : ""}
           </span>
           <span className="arrow-bounce-x">
             <Chevron direction="right" />
           </span>
-        </button>
+        </Link>
       )}
     </>
   );
 }
 
-function Chevron({ direction = "down" }: { direction?: "down" | "up" | "left" | "right" }) {
+function Chevron({
+  direction = "down",
+}: {
+  direction?: "down" | "up" | "left" | "right";
+}) {
   const rotation = {
     down: "",
     up: "rotate-180",
