@@ -8,6 +8,7 @@ import { FloatingName } from "./floating-name";
 import { coldOpenBurst } from "@/lib/sections";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { ViewCounter } from "./view-counter";
+import { SocialLinks } from "./social-links";
 
 /**
  * Full-screen landing with a staged cold-open.
@@ -170,9 +171,15 @@ export function Landing() {
               Read the Blog
             </Link>
           </div>
+          <div
+            className="hero-rise mt-8 flex items-center gap-5"
+            style={line("640ms")}
+          >
+            <SocialLinks />
+          </div>
           <p
             className="hero-rise mt-8 text-xs tracking-wide"
-            style={line("640ms")}
+            style={line("720ms")}
           >
             <ViewCounter counterKey="landing" className="!text-white/55" />
           </p>
