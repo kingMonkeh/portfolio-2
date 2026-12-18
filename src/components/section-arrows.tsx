@@ -67,7 +67,7 @@ export function SectionArrows({
         <Link
           href={prevHref}
           aria-label="Previous section"
-          className="group fixed left-8 top-1/2 z-[70] flex -translate-y-1/2 flex-col items-center gap-1 text-white/55 transition-colors hover:text-accent-soft"
+          className="group fixed left-8 top-1/2 z-[70] hidden -translate-y-1/2 flex-col items-center gap-1 text-white/55 transition-colors hover:text-accent-soft md:flex"
         >
           <Chevron direction="left" />
         </Link>
@@ -78,7 +78,7 @@ export function SectionArrows({
         <Link
           href={nextHref}
           aria-label={`Next section: ${nextLabel ?? ""}`}
-          className="group fixed right-8 top-1/2 z-[70] flex -translate-y-1/2 flex-col items-center gap-2 text-white/70 transition-colors hover:text-accent-soft"
+          className="group fixed right-8 top-1/2 z-[70] hidden -translate-y-1/2 flex-col items-center gap-2 text-white/70 transition-colors hover:text-accent-soft md:flex"
         >
           <span className="nums flex items-center gap-2 text-[0.65rem] uppercase tracking-[0.4em]">
             {nextNum && <span className="text-accent-soft/80">{nextNum}</span>}
