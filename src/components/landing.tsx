@@ -16,7 +16,7 @@ import { useReducedMotion } from "@/lib/use-reduced-motion";
  * gradient scrim darkens the upper-left where the text sits and lets the warm
  * light survive across the rest of the frame, keeping the two figures visible.
  *
- * Sequence on first visit (once per session):
+ * Sequence on every visit:
  *   cold-open burst  →  image settles in  →  role/name/tagline/actions
  *   rise in sequence. On reduced motion, everything is simply present.
  */
@@ -31,17 +31,14 @@ export function Landing() {
   const [revealed, setRevealed] = useState(false);
 
   useEffect(() => {
-    const seen =
-      window.sessionStorage.getItem("cold-open-played") === "1";
-
-    if (seen || reduced) {
+    if (reduced) {
       // No cold-open; the hero is just present. Async setState avoids the
       // synchronous-cascade lint rule.
       const id = requestAnimationFrame(() => setPlayColdOpen(false));
       return () => cancelAnimationFrame(id);
     }
 
-    window.sessionStorage.setItem("cold-open-played", "1");
+    // Play the cold-open on every load / visit to the landing.
     const id = requestAnimationFrame(() => setPlayColdOpen(true));
     // Small beat before the cut, so the load doesn't feel abrupt.
     const t = setTimeout(() => setColdOpen(1), 180);

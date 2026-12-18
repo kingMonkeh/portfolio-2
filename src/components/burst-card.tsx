@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 
-/** Per-frame hold, in ms. Blink-fast hard cuts, Monogatari-style. */
-const FRAME_MS = 104;
+/** Per-frame hold, in ms. Held long enough to read, still a brisk hard cut. */
+const FRAME_MS = 350;
 
 /** A fully-resolved look for a single flash frame. */
 type FrameStyle = {
@@ -35,8 +35,8 @@ type FrameStyle = {
  * Nine distinct frame "looks", cycled through so consecutive frames in a burst
  * never share color, size, font, alignment, ground, and decoration all at
  * once. This is the varied Monogatari impact-frame typography: a burst jumps
- * from a huge centered kanji on black, to a tiny off-axis caption on paper, to
- * a slammed latin word on oxblood, and so on.
+ * from a huge centered number on black, to a tiny off-axis caption on paper,
+ * to a slammed latin word on oxblood, and so on.
  */
 const LOOKS: FrameStyle[] = [
   {
@@ -151,18 +151,18 @@ const LOOKS: FrameStyle[] = [
 ];
 
 /**
- * Pick a look for a frame. Kanji frames are biased toward the big "slam" looks
- * so the episode marker always reads large; everything else walks through the
- * palette by index so a burst cycles color/size/font/alignment every cut.
+ * Pick a look for a frame. The leading chapter-number frame (e.g. "01") is
+ * biased toward the big "slam" looks so it reads large like a chapter card;
+ * everything else walks through the palette by index so a burst cycles
+ * color/size/font/alignment every cut.
  */
 function lookFor(label: string, index: number): FrameStyle {
-  const isKanji = /[\u3000-\u9fff]/.test(label) && !/[A-Za-z]/.test(label);
-  if (isKanji) {
-    // Kanji → the three large looks (0, 4, 7), rotated by index.
-    const bigs = [0, 7, 4];
-    return LOOKS[bigs[index % bigs.length]];
+  const isChapterNumber = index === 0 && /^\d+$/.test(label);
+  if (isChapterNumber) {
+    // Open on a large look so the chapter number lands like a slam.
+    return LOOKS[0];
   }
-  // Offset by 1 so the first non-kanji frame doesn't reuse look 0.
+  // Offset by 1 so the first non-number frame doesn't reuse look 0.
   return LOOKS[(index + 1) % LOOKS.length];
 }
 
@@ -239,22 +239,21 @@ export function BurstCard({
     }
 
     const timers: ReturnType<typeof setTimeout>[] = [];
-    // Start one frame out so the first setState isn't synchronous in-effect.
-    const raf = requestAnimationFrame(() => {
-      frames.forEach((_, i) => {
-        timers.push(setTimeout(() => setIndex(i), i * FRAME_MS));
-      });
-      // Clear after the last frame's hold.
-      timers.push(
-        setTimeout(() => {
-          setIndex(-1);
-          onDoneRef.current?.();
-        }, frames.length * FRAME_MS),
-      );
-    });
+    // Show the first frame immediately so it always paints (no nested RAF that
+    // can coalesce frame 0 on a cold load), then schedule the rest.
+    setIndex(0);
+    for (let i = 1; i < frames.length; i++) {
+      timers.push(setTimeout(() => setIndex(i), i * FRAME_MS));
+    }
+    // Clear after the last frame's hold.
+    timers.push(
+      setTimeout(() => {
+        setIndex(-1);
+        onDoneRef.current?.();
+      }, frames.length * FRAME_MS),
+    );
 
     return () => {
-      cancelAnimationFrame(raf);
       timers.forEach(clearTimeout);
     };
   }, [token, reduced, frames]);
@@ -299,7 +298,7 @@ export function BurstCard({
           className={`${look.font} ${look.type} whitespace-nowrap`}
           style={{
             color: look.ink,
-            animation: `${look.anim} 120ms var(--ease-cut) both`,
+            animation: `${look.anim} 240ms var(--ease-cut) both`,
             ...look.extra,
           }}
         >

@@ -11,13 +11,16 @@ import {
 } from "@/lib/sections";
 
 /**
- * Wraps a section page. On mount it fires the section's impact-frame burst
- * once (every load / navigation into the page), then renders the page content
- * as a normal scrolling document with the fixed prev/next controls.
+ * Wraps a section page. On arrival it fires the section's impact-frame burst,
+ * then renders the page content as a normal scrolling document with the fixed
+ * prev/next controls.
  *
- * The burst token flips from 0 to 1 after the first paint so the flash plays
- * on arrival rather than being baked into the server HTML. Under reduced
- * motion <BurstCard> renders nothing, so the page simply appears.
+ * Section pages share this component, so a client-side navigation between them
+ * reuses the same instance rather than remounting it. Firing on mount alone
+ * would therefore skip the burst on those transitions. Instead the token is
+ * bumped whenever `section` changes (and once after first paint), so the burst
+ * replays on every arrival — cold load or client navigation alike. Under
+ * reduced motion <BurstCard> renders nothing, so the page simply appears.
  */
 export function SectionShell({
   section,
@@ -29,13 +32,21 @@ export function SectionShell({
   const node = ROUTE_ORDER[routeIndex(`/${section}`)];
   const { prev, next } = routeNeighbours(`/${section}`);
 
-  // 0 = idle (server + first paint), 1 = fire. Flipping after mount keeps the
-  // server HTML free of the burst overlay and replays it on every navigation.
+  // Fire the burst on each arrival. The token stays 0 on the server and first
+  // paint (so the overlay isn't in the server HTML), then flips to a fresh
+  // value after paint. Keying the effect off `section` means a client
+  // navigation between sections — which reuses this same component instance —
+  // re-runs it and re-fires. A fresh Date.now() token each time guarantees
+  // <BurstCard> sees a new value and replays, and Strict Mode's double-invoke
+  // is harmless (it just arms the token twice with the RAF cancelled between).
   const [token, setToken] = useState(0);
   useEffect(() => {
-    const id = requestAnimationFrame(() => setToken(1));
+    // New non-zero token per arrival. Date.now keeps it monotonic and distinct
+    // even across the same-instance reuse, so <BurstCard> always replays.
+    const id = requestAnimationFrame(() => setToken(Date.now()));
     return () => cancelAnimationFrame(id);
-  }, []);
+    // Re-run whenever the section changes (new page arrival).
+  }, [section]);
 
   return (
     <>
