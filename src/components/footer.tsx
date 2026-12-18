@@ -16,8 +16,7 @@ export async function Footer() {
     <footer className="border-t border-border/60 bg-background">
       <div className="mx-auto flex max-w-5xl flex-col gap-3 px-6 py-10 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
         <p className="nums flex items-center gap-3">
-          <span className="text-accent/60">第〇話</span>
-          <span className="text-border">—</span>© {year} {site.name}
+          © {year} {site.name}
         </p>
         <ul className="flex items-center gap-6">
           <li>
