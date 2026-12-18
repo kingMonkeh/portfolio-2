@@ -7,6 +7,7 @@ import { BurstCard } from "./burst-card";
 import { FloatingName } from "./floating-name";
 import { coldOpenBurst } from "@/lib/sections";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
+import { ViewCounter } from "./view-counter";
 
 /**
  * Full-screen landing with a staged cold-open.
@@ -169,6 +170,12 @@ export function Landing() {
               Read the Blog
             </Link>
           </div>
+          <p
+            className="hero-rise mt-8 text-xs tracking-wide"
+            style={line("640ms")}
+          >
+            <ViewCounter counterKey="landing" className="!text-white/55" />
+          </p>
         </div>
       </div>
     </section>

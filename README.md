@@ -64,3 +64,46 @@ src/lib/posts.ts      Reads and renders the Markdown posts
 
 Headings and body use **Zen Kaku Gothic New** with **Inter** as a fallback, loaded
 and self-hosted via `next/font` — no external requests at runtime.
+
+## View counters
+
+The landing page, the projects page, and each blog post show a live view count.
+Counts are stored in **Upstash Redis** and incremented on every visit through a
+small serverless API route (`src/app/api/views/...`). A reusable client
+component (`src/components/view-counter.tsx`) displays the number; the blog index
+shows each post's count read-only via a single batched request.
+
+Nothing is tracked until you connect a Redis store — without the env vars below
+the counters simply don't appear, and the rest of the site works normally.
+
+### One-time setup (Vercel)
+
+1. In your Vercel project, open **Storage → Create Database → Upstash for Redis**
+   (the free tier is plenty). Vercel connects it to the project and injects the
+   credentials automatically. Depending on the integration, they are named
+   either:
+   - `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN`, **or**
+   - `KV_REST_API_URL` + `KV_REST_API_TOKEN` (the older Vercel KV naming).
+
+   The code accepts either pair, so no renaming is needed. (The other injected
+   vars — `KV_REST_API_READ_ONLY_TOKEN`, `KV_URL`, `REDIS_URL` — are not used.)
+2. For local development, pull those vars into `.env.local`:
+
+   ```bash
+   vercel env pull .env.local
+   ```
+
+   (Or copy the two values from the Upstash/Vercel dashboard into a `.env.local`
+   file by hand.) `.env*` is already gitignored, so these secrets stay out of
+   the repo.
+3. Run `npm run dev` (or `npm.cmd run dev` on Windows PowerShell) and visit a
+   page — the count appears and increments on each load.
+
+### How counting works
+
+- Every page load increments the count by one (no deduplication — refreshes and
+  repeat visits all count), per your chosen behaviour.
+- Counter keys are allowlisted (`landing`, `projects`, `post:<slug>`), so the
+  public API can't be used to inflate arbitrary keys.
+- Counts render client-side, so they won't show for visitors with JavaScript
+  disabled — acceptable for a portfolio.

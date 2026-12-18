@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { formatDate, type PostMeta } from "@/lib/posts";
+import { PostViewCount } from "./blog-views";
 
 export function PostRow({
   post,
@@ -34,8 +35,9 @@ export function PostRow({
       <p className="mt-2 max-w-2xl pl-0 text-sm leading-relaxed text-muted sm:pl-10">
         {post.excerpt}
       </p>
-      <span className="nums mt-2 inline-block text-xs text-muted/70 sm:ml-10">
+      <span className="nums mt-2 inline-flex items-center gap-2 text-xs text-muted/70 sm:ml-10">
         {post.readingTime}
+        <PostViewCount slug={post.slug} />
       </span>
     </Link>
   );

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPostBySlug, getPostSlugs, formatDate } from "@/lib/posts";
 import { Footer } from "@/components/footer";
+import { ViewCounter } from "@/components/view-counter";
 
 // Pre-render every post at build time. With Cache Components enabled,
 // generateStaticParams returns the full set of slugs.
@@ -73,6 +74,8 @@ async function PostArticle({
           <time dateTime={post.date}>{formatDate(post.date)}</time>
           <span aria-hidden>·</span>
           <span>{post.readingTime}</span>
+          <span aria-hidden>·</span>
+          <ViewCounter counterKey={`post:${slug}`} />
         </div>
       </header>
 

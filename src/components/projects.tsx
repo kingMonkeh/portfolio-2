@@ -1,5 +1,6 @@
 import { featuredProject as project } from "@/lib/site";
 import { Reveal } from "./reveal";
+import { ViewCounter } from "./view-counter";
 
 export function Projects() {
   return (
@@ -15,6 +16,9 @@ export function Projects() {
                 02<span className="mx-2 text-border">/</span>
               </span>
               Featured project
+              <span className="ml-auto text-[10px] font-400 normal-case tracking-normal">
+                <ViewCounter counterKey="projects" />
+              </span>
             </p>
           </Reveal>
           <Reveal delay={80}>
