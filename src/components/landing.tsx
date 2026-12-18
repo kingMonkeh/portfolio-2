@@ -9,6 +9,7 @@ import { coldOpenBurst } from "@/lib/sections";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { ViewCounter } from "./view-counter";
 import { SocialLinks } from "./social-links";
+import { useParallax } from "@/lib/use-parallax";
 
 /**
  * Full-screen landing with a staged cold-open.
@@ -24,6 +25,9 @@ import { SocialLinks } from "./social-links";
  */
 export function Landing() {
   const reduced = useReducedMotion();
+  // Cursor parallax: the hero image drifts a few px opposite the pointer with
+  // a slow spring, so the frame feels like it floats behind the frosted glass.
+  const parallaxRef = useParallax();
   // Whether the cold-open sequence should run. `null` = undecided (first
   // paint): the hero renders statically so there is no flash-of-hidden-text
   // for no-JS or reduced-motion users. Once the effect decides, either the
@@ -76,14 +80,17 @@ export function Landing() {
         style={{ backgroundImage: "url('/1384649.jpg')" }}
         aria-hidden
       />
-      {/* The warm hero image. */}
-      <div
-        className={`absolute inset-0 bg-cover bg-center bg-no-repeat ${
-          heroVisible && !reduced ? "image-settle" : ""
-        }`}
-        style={{ backgroundImage: "url('/landing.jpeg')" }}
-        aria-hidden
-      />
+      {/* The warm hero image — drifts with cursor parallax. The parallax
+          transform lives on the wrapper so the inner div keeps its own
+          `image-settle` load animation (the two transforms compose). */}
+      <div ref={parallaxRef} className="absolute inset-0" aria-hidden>
+        <div
+          className={`absolute inset-0 bg-cover bg-center bg-no-repeat ${
+            heroVisible && !reduced ? "image-settle" : ""
+          }`}
+          style={{ backgroundImage: "url('/landing.jpeg')" }}
+        />
+      </div>
       {/*
         Frosted-glass pass over the hero image: a soft backdrop blur with a
         faint translucent tint gives the frame a diffused, frosted finish while
