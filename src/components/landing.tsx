@@ -159,7 +159,7 @@ export function Landing() {
           >
             <Link
               href="/projects"
-              className="group relative overflow-hidden rounded-full bg-accent px-6 py-2.5 text-sm font-500 text-[#1a0f08] transition-colors hover:bg-accent-soft"
+              className="group relative overflow-hidden bg-accent px-6 py-2.5 text-sm font-500 text-[#1a0f08] transition-colors hover:bg-accent-soft"
             >
               View Work
             </Link>
