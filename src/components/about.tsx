@@ -7,7 +7,7 @@ export function About() {
   return (
       <section id="about" className="w-full">
         <div className="mx-auto max-w-5xl px-6 py-32 sm:px-10">
-          <SectionHeading index="01" label="About" title="A little about me" />
+          <SectionHeading index="01" label="About" title="A bit about me" />
           <div className="max-w-2xl space-y-5 text-lg leading-relaxed text-muted">
             {about.paragraphs.map((p, i) => (
               <Reveal key={i} as="p" delay={120 + i * 120}>
@@ -51,21 +51,17 @@ export function About() {
             <Reveal as="p" delay={240} className="text-sm uppercase tracking-widest text-muted">
               Favorite games
             </Reveal>
-            <ul className="mt-5 max-w-md space-y-3">
+            <ul className="mt-5 grid grid-cols-5 gap-3 sm:gap-4">
               {games.map((game, i) => (
                 <Reveal key={game.title} as="li" delay={320 + i * 100}>
-                  <div className="group relative h-[84px] w-[82%] overflow-hidden rounded-xl border border-border opacity-80 transition-all duration-300 ease-[var(--ease-out-soft)] hover:w-full hover:border-accent/50 hover:opacity-100">
+                  <div className="group relative aspect-[2/3] w-full overflow-hidden rounded-lg border border-border opacity-90 shadow-md transition-all duration-300 ease-[var(--ease-out-soft)] hover:z-10 hover:scale-110 hover:opacity-100 hover:shadow-xl">
                     <Image
                       src={game.cover}
-                      alt={`${game.title} cover`}
+                      alt={game.title}
                       fill
-                      sizes="(max-width: 448px) 100vw, 448px"
-                      className="object-cover transition-transform duration-500 ease-[var(--ease-out-soft)] group-hover:scale-105"
+                      sizes="(max-width: 640px) 20vw, 180px"
+                      className="object-cover"
                     />
-                    <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
-                    <span className="absolute bottom-0 left-0 p-3 text-base font-medium text-foreground sm:p-4 sm:text-lg">
-                      {game.title}
-                    </span>
                   </div>
                 </Reveal>
               ))}
