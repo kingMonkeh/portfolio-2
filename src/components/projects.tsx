@@ -64,7 +64,7 @@ export function Projects() {
               it reads well on a normally scrolling page. */}
           {project.demo ? (
             <Reveal delay={160} className="mt-6">
-              <figure className="group flex h-[60vh] min-h-[420px] flex-col overflow-hidden rounded-xl border border-border bg-black shadow-[0_30px_80px_-40px_rgba(226,112,58,0.35)] transition-colors duration-500 hover:border-accent/40">
+              <figure className="group flex h-[72vh] min-h-[520px] flex-col overflow-hidden rounded-xl border border-border bg-black shadow-[0_30px_80px_-40px_rgba(226,112,58,0.35)] transition-colors duration-500 hover:border-accent/40">
                 <figcaption className="flex items-center justify-between gap-3 border-b border-border/60 bg-surface/80 px-4 py-2">
                   <div className="flex items-center gap-2">
                     <span className="h-2.5 w-2.5 rounded-full bg-flash-red/70" />
