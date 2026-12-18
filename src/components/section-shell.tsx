@@ -51,7 +51,7 @@ export function SectionShell({
   return (
     <>
       <BurstCard token={token} frames={node?.frames ?? []} />
-      <main className="w-full">{children}</main>
+      <main className="flex w-full flex-1 flex-col">{children}</main>
       <SectionArrows
         prevHref={prev?.path ?? null}
         nextHref={next?.path ?? null}

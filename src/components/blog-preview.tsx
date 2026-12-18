@@ -9,7 +9,7 @@ export function BlogList() {
   const posts = getAllPosts();
 
   return (
-    <section id="blog" className="w-full">
+    <section id="blog" className="w-full flex-1">
       <div className="mx-auto max-w-5xl px-6 py-32 sm:px-10">
         <SectionHeading index="03" label="Writing" title="From the blog" />
         {posts.length > 0 ? (
