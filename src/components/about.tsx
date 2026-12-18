@@ -2,11 +2,14 @@ import Image from "next/image";
 import { about, experience, games } from "@/lib/site";
 import { SectionHeading } from "./section-heading";
 import { Reveal } from "./reveal";
+import { LanternField } from "./lantern-field";
 
 export function About() {
   return (
-      <section id="about" className="w-full">
-        <div className="mx-auto max-w-5xl px-6 py-32 sm:px-10">
+      <section id="about" className="relative w-full overflow-hidden">
+        {/* Cursor-reactive floating-lantern drift, behind the content. */}
+        <LanternField />
+        <div className="relative z-10 mx-auto max-w-5xl px-6 py-32 sm:px-10">
           <SectionHeading index="01" label="About" title="A bit about me" />
           <div className="max-w-2xl space-y-5 text-lg leading-relaxed text-muted">
             {about.paragraphs.map((p, i) => (
