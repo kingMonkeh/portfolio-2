@@ -45,6 +45,38 @@ export const experience: Experience[] = [
   },
 ];
 
+export type Game = {
+  title: string;
+  // Path to a cover image in /public. Landscape (16:9) reads best as a
+  // full-width horizontal cover.
+  cover: string;
+};
+
+// Favorite games shown as a stack of full-width horizontal covers in the
+// About section.
+export const games: Game[] = [
+  {
+    title: "Cyberpunk 2077",
+    cover: "/games/cyberpunk2077_hero.jpg",
+  },
+  {
+    title: "The Witcher 3: Wild Hunt",
+    cover: "/games/witcher3_hero.jpg",
+  },
+  {
+    title: "Elden Ring",
+    cover: "/games/eldenring_hero.jpg",
+  },
+  {
+    title: "Terraria",
+    cover: "/games/terraria_hero.jpg",
+  },
+  {
+    title: "League of Legends",
+    cover: "/games/lol.jpg",
+  },
+];
+
 export type Project = {
   title: string;
   tagline: string;

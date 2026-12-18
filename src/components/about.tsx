@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { about, experience } from "@/lib/site";
+import { about, experience, games } from "@/lib/site";
 import { SectionHeading } from "./section-heading";
 import { Reveal } from "./reveal";
 
@@ -42,6 +42,31 @@ export function About() {
                     </span>
                     <span className="text-sm text-muted">{job.dates}</span>
                   </span>
+                </Reveal>
+              ))}
+            </ul>
+          </div>
+
+          <div className="mt-16">
+            <Reveal as="p" delay={240} className="text-sm uppercase tracking-widest text-muted">
+              Favorite games
+            </Reveal>
+            <ul className="mt-5 max-w-md space-y-3">
+              {games.map((game, i) => (
+                <Reveal key={game.title} as="li" delay={320 + i * 100}>
+                  <div className="group relative h-[84px] w-[82%] overflow-hidden rounded-xl border border-border opacity-80 transition-all duration-300 ease-[var(--ease-out-soft)] hover:w-full hover:border-accent/50 hover:opacity-100">
+                    <Image
+                      src={game.cover}
+                      alt={`${game.title} cover`}
+                      fill
+                      sizes="(max-width: 448px) 100vw, 448px"
+                      className="object-cover transition-transform duration-500 ease-[var(--ease-out-soft)] group-hover:scale-105"
+                    />
+                    <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
+                    <span className="absolute bottom-0 left-0 p-3 text-base font-medium text-foreground sm:p-4 sm:text-lg">
+                      {game.title}
+                    </span>
+                  </div>
                 </Reveal>
               ))}
             </ul>
