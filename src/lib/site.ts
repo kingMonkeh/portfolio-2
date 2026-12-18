@@ -93,7 +93,7 @@ export type Project = {
 // feature rather than a grid of cards. Edit `featuredProject` to swap it.
 export const featuredProject: Project = {
   title: "ZERO",
-  tagline: "A 3D software renderer, written from the pixel up.",
+  tagline: "A 3D software renderer from scratch",
   description:
     "Every triangle below is rasterized by hand in C++ - no OpenGL, no GPU pipeline. Just raw pixels pushed to the screen with SDL2, compiled to WebAssembly.",
   tags: ["C++", "SDL2", "WebAssembly", "Emscripten", "Multithreading"],
