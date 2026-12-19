@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@upstash/redis": "^1.41.1",
+    "@vercel/analytics": "^2.0.1",
     "gray-matter": "^4.0.3",
     "next": "16.5.2",
     "react": "19.3.1",
