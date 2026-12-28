@@ -103,6 +103,8 @@ export const featuredProject: Project = {
     { keys: "WASD", action: "Move" },
     { keys: "IJKL", action: "Camera" },
     { keys: "M", action: "Toggle multithreading" },
+    { keys: "O", action: "Toggle SIMD" },
+    { keys: "P", action: "Switch shading style" },
     { keys: "+ / −", action: "Threads" },
     { keys: "[ / ]", action: "Tile size" },
     { keys: "N", action: "Next scene" },
